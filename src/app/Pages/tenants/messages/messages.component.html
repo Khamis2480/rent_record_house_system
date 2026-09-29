@@ -1,0 +1,84 @@
+<div class="messages-container">
+  <div class="page-header">
+    <h1>Messages</h1>
+    <p class="subtitle">Communicate with your landlord and property manager</p>
+  </div>
+
+  <div *ngIf="isLoading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading conversations...</p>
+  </div>
+
+  <div *ngIf="!isLoading && errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="!isLoading && !errorMessage" class="messages-layout">
+    <!-- Conversations list -->
+    <div class="conversations-panel">
+      <div class="conversations-header"><i class="bi bi-chat-dots"></i> Conversations</div>
+      <div class="conversations-list">
+        <div
+          *ngFor="let conv of conversations"
+          class="conversation-item"
+          [class.active]="selectedConversation?.id === conv.id"
+          (click)="selectConversation(conv)"
+        >
+          <img [src]="conv.participantAvatar" class="avatar" alt="avatar" />
+          <div class="conversation-info">
+            <div class="participant-name">{{ conv.participant }}</div>
+            <div class="last-message">{{ conv.lastMessage | slice: 0 : 50 }}...</div>
+          </div>
+          <div class="conversation-meta">
+            <div class="time">{{ formatTime(conv.lastMessageTime) }}</div>
+            <div *ngIf="conv.unreadCount > 0" class="unread-badge">{{ conv.unreadCount }}</div>
+          </div>
+        </div>
+        <div *ngIf="conversations.length === 0" class="empty-conversations">
+          <i class="bi bi-inbox"></i>
+          <p>No conversations yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat area -->
+    <div class="chat-panel" *ngIf="selectedConversation">
+      <div class="chat-header">
+        <img [src]="selectedConversation.participantAvatar" class="avatar" />
+        <div class="participant-info">
+          <h3>{{ selectedConversation.participant }}</h3>
+          <span class="status">Active now</span>
+        </div>
+      </div>
+
+      <div class="chat-messages" #chatMessagesContainer>
+        <div
+          *ngFor="let msg of selectedConversation.messages"
+          class="message-bubble"
+          [class.tenant]="msg.sender === 'tenant'"
+          [class.landlord]="msg.sender === 'landlord'"
+        >
+          <div class="message-text">{{ msg.text }}</div>
+          <div class="message-time">{{ formatTime(msg.timestamp) }}</div>
+        </div>
+      </div>
+
+      <div class="chat-input">
+        <input
+          type="text"
+          [(ngModel)]="newMessageText"
+          (keyup.enter)="sendMessage()"
+          placeholder="Type your message..."
+        />
+        <button (click)="sendMessage()" [disabled]="!newMessageText.trim()">
+          <i class="bi bi-send"></i>
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="!selectedConversation" class="no-conversation">
+      <i class="bi bi-chat-square-text"></i>
+      <p>Select a conversation to start messaging</p>
+    </div>
+  </div>
+</div>

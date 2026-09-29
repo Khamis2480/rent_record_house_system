@@ -1,0 +1,151 @@
+<div class="settings-container">
+  <div class="page-header">
+    <h1>Settings</h1>
+    <p class="subtitle">Manage your preferences and account security</p>
+  </div>
+
+  <div *ngIf="successMessage" class="alert success">{{ successMessage }}</div>
+
+  <div class="settings-grid">
+    <!-- Notification Settings -->
+    <div class="settings-card">
+      <h3><i class="bi bi-bell"></i> Notification Preferences</h3>
+      <div class="setting-item">
+        <div class="setting-info">
+          <label>Email Rent Reminders</label>
+          <p>Receive email reminders before rent due date</p>
+        </div>
+        <div class="toggle-switch">
+          <input
+            type="checkbox"
+            id="rentReminders"
+            [(ngModel)]="notifications.emailRentReminders"
+          />
+          <label for="rentReminders"></label>
+        </div>
+      </div>
+      <div class="setting-item">
+        <div class="setting-info">
+          <label>Email Maintenance Updates</label>
+          <p>Get notified about maintenance request progress</p>
+        </div>
+        <div class="toggle-switch">
+          <input
+            type="checkbox"
+            id="maintenanceUpdates"
+            [(ngModel)]="notifications.emailMaintenanceUpdates"
+          />
+          <label for="maintenanceUpdates"></label>
+        </div>
+      </div>
+      <div class="setting-item">
+        <div class="setting-info">
+          <label>Promotional Offers</label>
+          <p>Receive special offers and announcements</p>
+        </div>
+        <div class="toggle-switch">
+          <input type="checkbox" id="promotions" [(ngModel)]="notifications.emailPromotions" />
+          <label for="promotions"></label>
+        </div>
+      </div>
+      <div class="setting-item">
+        <div class="setting-info">
+          <label>SMS Alerts</label>
+          <p>Get text messages for urgent updates</p>
+        </div>
+        <div class="toggle-switch">
+          <input type="checkbox" id="smsAlerts" [(ngModel)]="notifications.smsAlerts" />
+          <label for="smsAlerts"></label>
+        </div>
+      </div>
+      <button class="btn-primary" (click)="saveNotifications()" [disabled]="isSaving">
+        <i *ngIf="isSaving" class="bi bi-arrow-repeat spin"></i>
+        {{ isSaving ? 'Saving...' : 'Save Preferences' }}
+      </button>
+    </div>
+
+    <!-- Privacy Settings -->
+    <div class="settings-card">
+      <h3><i class="bi bi-shield-lock"></i> Privacy & Data</h3>
+      <div class="setting-item">
+        <div class="setting-info">
+          <label>Share contact with landlord</label>
+          <p>Allow landlord to see your phone number</p>
+        </div>
+        <div class="toggle-switch">
+          <input type="checkbox" id="shareContact" [(ngModel)]="privacy.shareContactWithLandlord" />
+          <label for="shareContact"></label>
+        </div>
+      </div>
+      <div class="setting-item">
+        <div class="setting-info">
+          <label>Public profile</label>
+          <p>Allow other tenants to see your profile (anonymized)</p>
+        </div>
+        <div class="toggle-switch">
+          <input type="checkbox" id="publicProfile" [(ngModel)]="privacy.showProfilePublic" />
+          <label for="publicProfile"></label>
+        </div>
+      </div>
+      <button class="btn-primary" (click)="savePrivacy()" [disabled]="isSaving">
+        <i *ngIf="isSaving" class="bi bi-arrow-repeat spin"></i>
+        {{ isSaving ? 'Saving...' : 'Save Privacy Settings' }}
+      </button>
+    </div>
+
+    <!-- Change Password -->
+    <div class="settings-card">
+      <h3><i class="bi bi-key"></i> Change Password</h3>
+      <div
+        *ngIf="passwordMessage"
+        class="password-message"
+        [class.error]="passwordMessage.includes('incorrect') || passwordMessage.includes('match')"
+      >
+        {{ passwordMessage }}
+      </div>
+      <div class="form-group">
+        <label>Current Password</label>
+        <input
+          type="password"
+          [(ngModel)]="passwordData.currentPassword"
+          class="form-control"
+          placeholder="Enter current password"
+        />
+      </div>
+      <div class="form-group">
+        <label>New Password</label>
+        <input
+          type="password"
+          [(ngModel)]="passwordData.newPassword"
+          class="form-control"
+          placeholder="Min. 6 characters"
+        />
+      </div>
+      <div class="form-group">
+        <label>Confirm New Password</label>
+        <input
+          type="password"
+          [(ngModel)]="passwordData.confirmPassword"
+          class="form-control"
+          placeholder="Re-enter new password"
+        />
+      </div>
+      <button class="btn-primary" (click)="changePassword()" [disabled]="isChangingPassword">
+        <i *ngIf="isChangingPassword" class="bi bi-arrow-repeat spin"></i>
+        {{ isChangingPassword ? 'Updating...' : 'Update Password' }}
+      </button>
+    </div>
+
+    <!-- Account Actions -->
+    <div class="settings-card danger-zone">
+      <h3><i class="bi bi-exclamation-triangle"></i> Account</h3>
+      <div class="setting-item">
+        <div class="setting-info">
+          <label>Request Account Deletion</label>
+          <p>Permanently delete your account and all data</p>
+        </div>
+        <button class="btn-danger" (click)="requestDeletion()">Request Deletion</button>
+      </div>
+    </div>
+  </div>
+</div>

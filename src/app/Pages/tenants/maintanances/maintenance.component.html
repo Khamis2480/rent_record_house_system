@@ -1,0 +1,103 @@
+<div class="maintenance-container">
+  <div class="page-header">
+    <h1>Maintenance Requests</h1>
+    <p class="subtitle">Submit and track your maintenance requests</p>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading maintenance requests...</p>
+  </div>
+
+  <div *ngIf="!isLoading">
+    <!-- New Request Button -->
+    <div class="action-bar">
+      <button class="btn-primary" (click)="toggleForm()">
+        <i class="bi bi-plus-circle"></i> New Request
+      </button>
+    </div>
+
+    <!-- New Request Form -->
+    <div *ngIf="showForm" class="card form-card">
+      <h3><i class="bi bi-tools"></i> Submit New Request</h3>
+      <div class="form-group">
+        <label>Title *</label>
+        <input
+          type="text"
+          [(ngModel)]="newRequest.title"
+          class="form-control"
+          placeholder="e.g., Leaking faucet"
+        />
+      </div>
+      <div class="form-group">
+        <label>Description *</label>
+        <textarea
+          rows="4"
+          [(ngModel)]="newRequest.description"
+          class="form-control"
+          placeholder="Provide detailed description..."
+        ></textarea>
+      </div>
+      <div class="form-group">
+        <label>Priority</label>
+        <select [(ngModel)]="newRequest.priority" class="form-control">
+          <option value="low">Low – Cosmetic / non-urgent</option>
+          <option value="normal">Normal – Routine repair</option>
+          <option value="high">High – Affects comfort/function</option>
+          <option value="urgent">Urgent – Safety or major issue</option>
+        </select>
+      </div>
+      <div *ngIf="submitError" class="error-msg">{{ submitError }}</div>
+      <div *ngIf="submitSuccess" class="success-msg">
+        <i class="bi bi-check-circle"></i> Request submitted successfully!
+      </div>
+      <div class="form-actions">
+        <button class="btn-outline" (click)="toggleForm()" [disabled]="isSubmitting">Cancel</button>
+        <button class="btn-primary" (click)="submitRequest()" [disabled]="isSubmitting">
+          <i *ngIf="isSubmitting" class="bi bi-arrow-repeat spin"></i>
+          {{ isSubmitting ? 'Submitting...' : 'Submit Request' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Requests List -->
+    <div *ngIf="requests.length === 0" class="empty-state">
+      <i class="bi bi-clipboard-check"></i>
+      <p>No maintenance requests yet. Click "New Request" to submit one.</p>
+    </div>
+
+    <div class="requests-grid">
+      <div *ngFor="let req of requests" class="card request-card">
+        <div class="card-header">
+          <div class="title-section">
+            <h3>{{ req.title }}</h3>
+            <span class="priority-badge" [class]="getPriorityClass(req.priority)">
+              <i [class]="getPriorityIcon(req.priority)"></i> {{ req.priority | titlecase }}
+            </span>
+          </div>
+          <span class="status-badge" [class]="getStatusClass(req.status)">
+            <i class="bi bi-circle-fill"></i> {{ getStatusText(req.status) }}
+          </span>
+        </div>
+        <div class="card-body">
+          <p>{{ req.description }}</p>
+          <div class="meta-info">
+            <span
+              ><i class="bi bi-calendar3"></i> Submitted:
+              {{ req.dateSubmitted | date: 'MMM d, yyyy' }}</span
+            >
+            <span *ngIf="req.estimatedCompletion"
+              ><i class="bi bi-hourglass-split"></i> Est. completion:
+              {{ formatDate(req.estimatedCompletion) }}</span
+            >
+            <span *ngIf="req.completedDate"
+              ><i class="bi bi-check2-circle"></i> Completed:
+              {{ formatDate(req.completedDate) }}</span
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

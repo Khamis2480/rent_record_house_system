@@ -1,0 +1,118 @@
+<div class="payment-history-container">
+  <div class="page-header">
+    <h1>Payment History</h1>
+    <p class="subtitle">View all your past rent payments and transaction details</p>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading payment history...</p>
+  </div>
+
+  <!-- Summary Cards -->
+  <div *ngIf="!isLoading" class="summary-grid">
+    <div class="summary-card">
+      <i class="bi bi-cash-stack"></i>
+      <div class="summary-info">
+        <label>Total Paid</label>
+        <span class="value">{{ totalPaid | currency: 'TZS' : 'symbol-narrow' }}</span>
+      </div>
+    </div>
+    <div class="summary-card">
+      <i class="bi bi-receipt"></i>
+      <div class="summary-info">
+        <label>Transactions</label>
+        <span class="value">{{ totalTransactions }}</span>
+      </div>
+    </div>
+    <div class="summary-card">
+      <i class="bi bi-calendar-check"></i>
+      <div class="summary-info">
+        <label>Last Payment</label>
+        <span class="value">{{
+          lastPaymentDate ? (lastPaymentDate | date: 'MMM d, yyyy') : 'N/A'
+        }}</span>
+      </div>
+    </div>
+    <div class="summary-card">
+      <i class="bi bi-graph-up"></i>
+      <div class="summary-info">
+        <label>Average Monthly</label>
+        <span class="value">{{ averageRent | currency: 'TZS' : 'symbol-narrow' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div *ngIf="!isLoading" class="filters-section">
+    <div class="filter-group">
+      <label>Status</label>
+      <select [(ngModel)]="filterStatus" class="filter-select">
+        <option value="all">All</option>
+        <option value="paid">Paid</option>
+        <option value="pending">Pending</option>
+        <option value="failed">Failed</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Year</label>
+      <select [(ngModel)]="filterYear" class="filter-select">
+        <option value="all">All Years</option>
+        <option *ngFor="let year of availableYears" [value]="year">{{ year }}</option>
+      </select>
+    </div>
+    <button class="btn-reset" (click)="resetFilters()">
+      <i class="bi bi-arrow-repeat"></i> Reset
+    </button>
+  </div>
+
+  <!-- Payment Table -->
+  <div *ngIf="!isLoading" class="table-container">
+    <table class="payment-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Amount</th>
+          <th>Method</th>
+          <th>Status</th>
+          <th>Receipt</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let payment of getFilteredPayments()">
+          <td data-label="Date">{{ payment.date | date: 'MMM d, yyyy' }}</td>
+          <td data-label="Description">{{ payment.description }}</td>
+          <td data-label="Amount" class="amount">
+            {{ payment.amount | currency: 'TZS' : 'symbol-narrow' }}
+          </td>
+          <td data-label="Method">
+            <span class="method-badge">
+              <i [class]="getMethodIcon(payment.method)"></i>
+              {{ payment.method | titlecase }}
+            </span>
+          </td>
+          <td data-label="Status">
+            <span class="status-badge" [class]="getStatusClass(payment.status)">
+              <i [class]="getStatusIcon(payment.status)"></i>
+              {{ payment.status | titlecase }}
+            </span>
+          </td>
+          <td data-label="Receipt">
+            <a *ngIf="payment.receiptUrl" [routerLink]="payment.receiptUrl" class="receipt-link">
+              <i class="bi bi-file-earmark-text"></i> View
+            </a>
+            <span *ngIf="!payment.receiptUrl" class="no-receipt">—</span>
+          </td>
+        </tr>
+        <tr *ngIf="getFilteredPayments().length === 0">
+          <td colspan="6" class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <p>No payment records found for the selected filters.</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

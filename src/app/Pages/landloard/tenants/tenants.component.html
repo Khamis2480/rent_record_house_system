@@ -1,0 +1,263 @@
+<div class="tenants-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>Tenant Management</h1>
+      <p>Manage all your tenants and lease agreements</p>
+    </div>
+
+    <button class="btn-primary" (click)="openModal()">
+      <lucide-angular [img]="PlusIcon" class="icon-sm"> </lucide-angular>
+
+      Add New Tenant
+    </button>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue">
+        <lucide-angular [img]="Building2Icon"></lucide-angular>
+      </div>
+
+      <div class="stat-info">
+        <h3>Total Units</h3>
+        <p class="stat-number">{{ stats.totalUnits || 0 }}</p>
+        <small>Occupancy: {{ stats.occupancyRate || 0 }}%</small>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon emerald">
+        <lucide-angular [img]="UsersIcon"></lucide-angular>
+      </div>
+
+      <div class="stat-info">
+        <h3>Active Tenants</h3>
+        <p class="stat-number">{{ stats.activeTenants || 0 }}</p>
+        <small>Out of {{ stats.totalUnits || 0 }} units</small>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <lucide-angular [img]="DollarSignIcon"></lucide-angular>
+      </div>
+
+      <div class="stat-info">
+        <h3>Monthly Rent</h3>
+        <p class="stat-number">${{ stats.monthlyRent || 0 | number }}</p>
+        <small>Total expected revenue</small>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon red">
+        <lucide-angular [img]="AlertTriangleIcon"></lucide-angular>
+      </div>
+
+      <div class="stat-info">
+        <h3>Late Payments</h3>
+        <p class="stat-number">{{ stats.latePayments || 0 }}</p>
+        <small>Need attention</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search and Filter -->
+  <div class="search-bar">
+    <div class="search-input">
+      <lucide-angular [img]="SearchIcon" class="search-icon"> </lucide-angular>
+
+      <input
+        type="text"
+        placeholder="Search by name, email, or unit number..."
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="onSearchChange()"
+      />
+    </div>
+
+    <div class="filter-group">
+      <label>Status:</label>
+
+      <select [(ngModel)]="statusFilter" (ngModelChange)="onStatusFilterChange()">
+        <option value="all">All Tenants</option>
+        <option value="active">Active</option>
+        <option value="late">Late Payment</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="tenants-table-container">
+    <table class="tenants-table">
+      <thead>
+        <tr>
+          <th>Tenant</th>
+          <th>Contact Info</th>
+          <th>Unit</th>
+          <th>Monthly Rent</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let tenant of filteredTenants">
+          <td class="tenant-info">
+            <img [src]="tenant.avatar" alt="Avatar" class="tenant-avatar" />
+
+            <div>
+              <strong>{{ tenant.name }}</strong>
+              <br />
+              <small>ID: #{{ tenant.id }}</small>
+            </div>
+          </td>
+
+          <td>
+            <div>{{ tenant.email }}</div>
+            <small>{{ tenant.phone }}</small>
+          </td>
+
+          <td>
+            <span class="unit-badge"> Unit {{ tenant.unitNumber }} </span>
+          </td>
+
+          <td class="rent-amount">${{ tenant.monthlyRent | number }}</td>
+
+          <td>
+            <span class="status-badge" [class]="getStatusClass(tenant.status)">
+              {{ tenant.status | titlecase }}
+            </span>
+          </td>
+
+          <td class="actions">
+            <button class="btn-icon edit-btn" (click)="editTenant(tenant)" title="Edit">
+              <lucide-angular [img]="PencilIcon"></lucide-angular>
+            </button>
+
+            <button class="btn-icon delete-btn" (click)="deleteTenant(tenant.id)" title="Delete">
+              <lucide-angular [img]="Trash2Icon"></lucide-angular>
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="filteredTenants.length === 0">
+          <td colspan="6" class="no-data">
+            No tenants found. Click "Add New Tenant" to get started.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" *ngIf="showAddModal" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>
+          {{ selectedTenant ? 'Edit Tenant' : 'Add New Tenant' }}
+        </h2>
+
+        <button class="close-btn" (click)="closeModal()">
+          <lucide-angular [img]="XIcon"></lucide-angular>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- EDIT -->
+        <ng-container *ngIf="selectedTenant; else addMode">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" [(ngModel)]="selectedTenant.name" placeholder="John Doe" />
+          </div>
+
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" [(ngModel)]="selectedTenant.email" placeholder="john@example.com" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" [(ngModel)]="selectedTenant.phone" placeholder="(555) 123-4567" />
+            </div>
+
+            <div class="form-group">
+              <label>Unit Number</label>
+              <input type="text" [(ngModel)]="selectedTenant.unitNumber" placeholder="101" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Monthly Rent ($)</label>
+              <input type="number" [(ngModel)]="selectedTenant.monthlyRent" placeholder="1200" />
+            </div>
+
+            <div class="form-group">
+              <label>Status</label>
+
+              <select [(ngModel)]="selectedTenant.status">
+                <option value="active">Active</option>
+                <option value="late">Late Payment</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- ADD -->
+        <ng-template #addMode>
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" [(ngModel)]="newTenant.name" placeholder="John Doe" />
+          </div>
+
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" [(ngModel)]="newTenant.email" placeholder="john@example.com" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" [(ngModel)]="newTenant.phone" placeholder="(555) 123-4567" />
+            </div>
+
+            <div class="form-group">
+              <label>Unit Number</label>
+              <input type="text" [(ngModel)]="newTenant.unitNumber" placeholder="101" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Monthly Rent ($)</label>
+              <input type="number" [(ngModel)]="newTenant.monthlyRent" placeholder="1200" />
+            </div>
+
+            <div class="form-group">
+              <label>Status</label>
+
+              <select [(ngModel)]="newTenant.status">
+                <option value="active">Active</option>
+                <option value="late">Late Payment</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeModal()">Cancel</button>
+
+        <button class="btn-primary" (click)="selectedTenant ? updateTenant() : addTenant()">
+          {{ selectedTenant ? 'Update' : 'Add' }} Tenant
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

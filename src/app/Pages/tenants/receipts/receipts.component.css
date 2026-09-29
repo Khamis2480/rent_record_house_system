@@ -1,0 +1,219 @@
+.receipt-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.loading {
+  text-align: center;
+  padding: 4rem;
+}
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #e2e8f0;
+  border-top-color: #667eea;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 1rem;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error-message {
+  background: #fee2e2;
+  color: #c53030;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  text-align: center;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.btn-outline,
+.btn-primary {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+.btn-outline {
+  background: transparent;
+  border: 1px solid #667eea;
+  color: #667eea;
+}
+.btn-outline:hover {
+  background: #667eea;
+  color: white;
+}
+.btn-primary {
+  background: #667eea;
+  border: none;
+  color: white;
+}
+.btn-primary:hover {
+  background: #5a67d8;
+}
+
+/* Receipt Card */
+.receipt-card {
+  background: white;
+  border-radius: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: 2rem;
+}
+
+.receipt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+.logo-section {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.logo-section i {
+  font-size: 2rem;
+  color: #667eea;
+}
+.logo-section h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #1e293b;
+}
+.receipt-number {
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.company-info {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+.company-info h3 {
+  margin: 0 0 0.25rem;
+  color: #1e293b;
+}
+.company-info p {
+  margin: 0.2rem 0;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.divider {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 1rem 0;
+}
+
+.bill-to {
+  margin-bottom: 1.5rem;
+}
+.bill-to h4 {
+  margin: 0 0 0.5rem;
+  color: #1e293b;
+}
+.bill-to p {
+  margin: 0.2rem 0;
+  font-size: 0.9rem;
+}
+
+.details-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1.5rem;
+}
+.details-table th,
+.details-table td {
+  padding: 0.5rem 0;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+}
+.details-table th {
+  width: 40%;
+  font-weight: 600;
+  color: #1e293b;
+}
+.details-table td {
+  color: #475569;
+}
+.status-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: #c6f6d5;
+  color: #22543d;
+}
+
+.amount-section {
+  background: #f8fafc;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  margin: 1rem 0;
+}
+.amount-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+.amount-row.total {
+  font-weight: bold;
+  font-size: 1.1rem;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 0.5rem;
+  margin-top: 0.5rem;
+}
+.footer-note {
+  text-align: center;
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-top: 1rem;
+}
+
+/* Print styles */
+@media print {
+  .action-buttons {
+    display: none;
+  }
+  .receipt-card {
+    box-shadow: none;
+    padding: 0;
+  }
+  body {
+    background: white;
+  }
+}
+
+/* Dark mode */
+.dark-mode .receipt-card {
+  background: #1e2a4a;
+}
+.dark-mode .logo-section h2,
+.dark-mode .company-info h3,
+.dark-mode .bill-to h4,
+.dark-mode .details-table th,
+.dark-mode .details-table td {
+  color: #e2e8f0;
+}
+.dark-mode .amount-section {
+  background: #0f172a;
+}
+.dark-mode .details-table td,
+.dark-mode .company-info p,
+.dark-mode .footer-note p {
+  color: #94a3b8;
+}

@@ -1,0 +1,352 @@
+<div class="dashboard-container">
+  <!-- Animated Background -->
+  <div class="animated-bg">
+    <div class="gradient-sphere"></div>
+    <div class="gradient-sphere-2"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div class="header-content">
+      <div class="logo-section">
+        <div class="logo-icon">
+          <lucide-angular [img]="Building2"></lucide-angular>
+        </div>
+
+        <div class="logo-text">
+          <h1>Rent Record</h1>
+          <span>Property Management System</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="user-menu">
+          <div class="user-avatar">
+            <span>JD</span>
+          </div>
+
+          <div class="user-info">
+            <span class="user-name">John Doe</span>
+            <span class="user-role">Administrator</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="dashboard-main">
+    <!-- Welcome Section -->
+    <div class="welcome-section animate-fadeIn">
+      <div class="welcome-text">
+        <h2>Welcome back, {{ userName }}! 👋</h2>
+        <p>Here's what's happening with your properties today.</p>
+      </div>
+
+      <div class="current-date">
+        <lucide-angular [img]="CalendarDays" class="date-icon"></lucide-angular>
+
+        <span>{{ currentDate | date: 'fullDate' }}</span>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid animate-slideUp">
+      <!-- Total Properties -->
+      <div class="stat-card">
+        <div class="stat-icon">
+          <lucide-angular [img]="Building2"></lucide-angular>
+        </div>
+
+        <div class="stat-details">
+          <h3>Total Properties</h3>
+
+          <div class="stat-value">
+            {{ stats.totalUnits || 0 }}
+          </div>
+
+          <div class="stat-trend positive">
+            <span>↑ 12%</span>
+            <span>vs last month</span>
+          </div>
+        </div>
+
+        <div class="stat-progress">
+          <div class="progress-bar" [style.width]="'100%'"></div>
+        </div>
+      </div>
+
+      <!-- Active Tenants -->
+      <div class="stat-card">
+        <div class="stat-icon">
+          <lucide-angular [img]="Users"></lucide-angular>
+        </div>
+
+        <div class="stat-details">
+          <h3>Active Tenants</h3>
+
+          <div class="stat-value">
+            {{ stats.activeTenants || 0 }}
+          </div>
+
+          <div class="stat-trend positive">
+            <span>↑ 5%</span>
+            <span>occupancy rate</span>
+          </div>
+        </div>
+
+        <div class="stat-progress">
+          <div class="progress-bar" [style.width]="getProgressPercentage() + '%'"></div>
+        </div>
+      </div>
+
+      <!-- Revenue -->
+      <div class="stat-card">
+        <div class="stat-icon">
+          <lucide-angular [img]="DollarSign"></lucide-angular>
+        </div>
+
+        <div class="stat-details">
+          <h3>Monthly Revenue</h3>
+
+          <div class="stat-value">
+            {{ formatCurrency(stats.monthlyRent || 0) }}
+          </div>
+
+          <div class="stat-trend positive">
+            <span>↑ 8%</span>
+            <span>collection rate</span>
+          </div>
+        </div>
+
+        <div class="stat-progress">
+          <div class="progress-bar" [style.width]="'94%'"></div>
+        </div>
+      </div>
+
+      <!-- Pending -->
+      <div class="stat-card">
+        <div class="stat-icon">
+          <lucide-angular [img]="TriangleAlert"></lucide-angular>
+        </div>
+
+        <div class="stat-details">
+          <h3>Pending Actions</h3>
+
+          <div class="stat-value">
+            {{ stats.latePayments || 0 }}
+          </div>
+
+          <div class="stat-trend negative">
+            <span>↓ 3%</span>
+            <span>overdue payments</span>
+          </div>
+        </div>
+
+        <div class="stat-progress">
+          <div class="progress-bar warning" [style.width]="'15%'"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Revenue Chart & Quick Stats -->
+    <div class="chart-section animate-slideUp">
+      <!-- Chart -->
+      <div class="chart-card">
+        <div class="card-header">
+          <h3>Revenue Overview</h3>
+
+          <select class="chart-selector">
+            <option>Last 6 months</option>
+            <option>Last year</option>
+          </select>
+        </div>
+
+        <div class="chart-container">
+          <div class="bar-chart">
+            <div *ngFor="let revenue of monthlyRevenue; let i = index" class="bar-item">
+              <div class="bar" [style.height]="(revenue / 30000) * 100 + '%'">
+                <span class="bar-value"> ${{ revenue / 1000 }}k </span>
+              </div>
+
+              <div class="bar-label">
+                {{ months[i] }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-stats-card">
+        <div class="card-header">
+          <h3>Quick Actions</h3>
+        </div>
+
+        <div class="quick-actions">
+          <button class="action-btn">
+            <lucide-angular [img]="Plus"></lucide-angular>
+            Add Tenant
+          </button>
+
+          <button class="action-btn">
+            <lucide-angular [img]="DollarSign"></lucide-angular>
+            Record Payment
+          </button>
+
+          <button class="action-btn">
+            <lucide-angular [img]="Wrench"></lucide-angular>
+            Maintenance
+          </button>
+
+          <button class="action-btn">
+            <lucide-angular [img]="FileText"></lucide-angular>
+            Generate Report
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Payments & Tenants -->
+    <div class="data-section animate-slideUp">
+      <!-- Recent Payments -->
+      <div class="payments-card">
+        <div class="card-header">
+          <h3>Recent Payments</h3>
+
+          <a href="#" class="view-all"> View All → </a>
+        </div>
+
+        <div class="payments-list">
+          <div *ngFor="let payment of recentPayments" class="payment-item">
+            <div class="payment-info">
+              <div class="payment-avatar">
+                <span>{{ payment.tenant.charAt(0) }}</span>
+              </div>
+
+              <div class="payment-details">
+                <div class="payment-name">
+                  {{ payment.tenant }}
+                </div>
+
+                <div class="payment-meta">Unit {{ payment.unit }} • {{ payment.method }}</div>
+              </div>
+            </div>
+
+            <div class="payment-amount">
+              <div class="amount">
+                {{ formatCurrency(payment.amount) }}
+              </div>
+
+              <div class="payment-date">
+                {{ payment.date | date }}
+              </div>
+            </div>
+
+            <div class="payment-status">
+              <span class="status-badge" [class]="getPaymentStatusClass(payment.status)">
+                {{ payment.status | uppercase }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Tenants -->
+      <div class="tenants-card">
+        <div class="card-header">
+          <h3>Active Tenants</h3>
+
+          <a href="#" class="view-all"> View All → </a>
+        </div>
+
+        <div class="tenants-list">
+          <div *ngFor="let tenant of tenants.slice(0, 4)" class="tenant-item">
+            <div class="tenant-info">
+              <div class="tenant-avatar">
+                <img [src]="tenant.avatar" alt="Avatar" />
+              </div>
+
+              <div class="tenant-details">
+                <div class="tenant-name">
+                  {{ tenant.name }}
+                </div>
+
+                <div class="tenant-meta">
+                  Unit {{ tenant.unitNumber }} • ${{ tenant.monthlyRent }}/mo
+                </div>
+              </div>
+            </div>
+
+            <div class="tenant-status">
+              <span class="status-badge" [class]="getStatusClass(tenant.status)">
+                {{ getStatusIcon(tenant.status) }}
+                {{ tenant.status | uppercase }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upcoming Payments -->
+    <div class="upcoming-section animate-slideUp">
+      <div class="upcoming-card">
+        <div class="card-header">
+          <h3>Upcoming Payments</h3>
+
+          <div class="search-box">
+            <input type="text" placeholder="Search tenants..." [(ngModel)]="searchTerm" />
+
+            <lucide-angular [img]="Search" class="search-icon"></lucide-angular>
+          </div>
+        </div>
+
+        <div class="upcoming-table-container">
+          <table class="upcoming-table">
+            <thead>
+              <tr>
+                <th>Tenant</th>
+                <th>Unit</th>
+                <th>Due Date</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let payment of upcomingPayments">
+                <td class="tenant-cell">
+                  <strong>{{ payment.tenant }}</strong>
+                </td>
+
+                <td>Unit {{ payment.unit }}</td>
+
+                <td>
+                  <span class="due-date">
+                    {{ payment.dueDate | date }}
+                  </span>
+                </td>
+
+                <td class="amount-cell">
+                  {{ formatCurrency(payment.amount) }}
+                </td>
+
+                <td>
+                  <span class="status-badge" [class]="getPaymentStatusClass(payment.status)">
+                    {{ payment.status | uppercase }}
+                  </span>
+                </td>
+
+                <td>
+                  <button class="remind-btn">Remind</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

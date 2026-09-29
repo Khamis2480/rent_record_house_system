@@ -1,0 +1,116 @@
+<div class="dashboard-container">
+  <!-- Welcome Header -->
+  <div class="welcome-section">
+    <div>
+      <h1>Welcome back, {{ tenantName }}!</h1>
+      <p class="text-muted">{{ unitNumber }} · {{ address }}</p>
+    </div>
+    <div class="quick-actions">
+      <button class="btn-primary" (click)="payRent()">Pay Rent Now</button>
+      <button class="btn-outline" (click)="requestMaintenance()">Request Maintenance</button>
+    </div>
+  </div>
+
+  <!-- Stats Cards Row -->
+  <div class="stats-grid">
+    <div class="card stat-card">
+      <lucide-angular [img]="Calendar" class="stat-icon blue"></lucide-angular>
+      <div class="stat-info">
+        <h3>Next Rent Due</h3>
+        <p class="stat-value">{{ nextRentDue | date:'MMM d, yyyy' }}</p>
+        <small class="text-warning" *ngIf="getDaysUntilDue() < 3 && getDaysUntilDue() >= 0">
+          Due in {{ getDaysUntilDue() }} days
+        </small>
+        <small class="text-danger" *ngIf="getDaysUntilDue() < 0">Overdue!</small>
+      </div>
+    </div>
+    <div class="card stat-card">
+      <lucide-angular [img]="Wrench" class="stat-icon emerald"></lucide-angular>
+      <div class="stat-info">
+        <h3>Maintenance</h3>
+        <p class="stat-value">{{ openRequests }} open</p>
+        <small *ngIf="urgentRequests > 0" class="text-danger">{{ urgentRequests }} urgent</small>
+      </div>
+    </div>
+    <div class="card stat-card">
+      <lucide-angular [img]="Mail" class="stat-icon green"></lucide-angular>
+      <div class="stat-info">
+        <h3>Messages</h3>
+        <p class="stat-value">{{ unreadMessages }} unread</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Two Column Layout -->
+  <div class="two-columns">
+    <!-- Left Column: Lease & Payment Summary -->
+    <div class="left-column">
+      <!-- Lease Progress -->
+      <div class="card lease-card">
+        <h3><i class="bi bi-file-text"></i> Lease Summary</h3>
+        <div class="lease-info">
+          <div><span>Monthly Rent:</span> <strong>{{ monthlyRent | currency:'TZS':'symbol-narrow' }}</strong></div>
+          <div><span>Lease Period:</span> {{ leaseStart | date:'MMM yyyy' }} – {{ leaseEnd | date:'MMM yyyy' }}</div>
+          <div><span>Security Deposit:</span> {{ securityDeposit | currency:'TZS':'symbol-narrow' }}</div>
+        </div>
+        <div class="progress-section">
+          <label>Lease Progress</label>
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="getProgressPercentage()"></div>
+          </div>
+          <small>{{ getProgressPercentage() }}% completed</small>
+        </div>
+      </div>
+
+      <!-- Recent Payments -->
+      <div class="card recent-payments">
+        <h3><i class="bi bi-clock-history"></i> Recent Payments</h3>
+        <table class="payment-table">
+          <thead>
+            <tr><th>Date</th><th>Amount</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let payment of recentPayments">
+              <td>{{ payment.date | date:'MMM d, yyyy' }}</td>
+              <td>{{ payment.amount | currency:'TZS':'symbol-narrow' }}</td>
+              <td><span class="badge success">Paid</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <a routerLink="/tenant/payment-history" class="view-all">View all →</a>
+      </div>
+    </div>
+
+    <!-- Right Column: Property & Contact -->
+    <div class="right-column">
+      <div class="card property-card">
+        <h3><i class="bi bi-house-door"></i> My Unit</h3>
+        <p><strong>Unit:</strong> {{ unitNumber }}</p>
+        <p><strong>Address:</strong> {{ address }}</p>
+        <p><strong>Landlord:</strong> {{ landlordName }}</p>
+        <p><strong>Contact:</strong> {{ landlordContact }}</p>
+        <button class="btn-outline small">Send Message</button>
+      </div>
+
+      <div class="card upcoming-card">
+        <h3><i class="bi bi-cash-stack"></i> Upcoming Payment</h3>
+        <div class="upcoming-amount">
+          <span class="amount">{{ nextRentAmount | currency:'TZS':'symbol-narrow' }}</span>
+          <span class="due-date">Due {{ nextRentDue | date:'MMM d, yyyy' }}</span>
+        </div>
+        <button class="btn-primary full-width" (click)="payRent()">Pay Now</button>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="card quick-links">
+        <h3><i class="bi bi-link"></i> Quick Links</h3>
+        <div class="links-grid">
+          <a routerLink="/tenant/my-unit">My Unit</a>
+          <a routerLink="/tenant/maintenance">Maintenance</a>
+          <a routerLink="/tenant/receipts">Receipts</a>
+          <a routerLink="/tenant/settings">Settings</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,233 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700&display=swap');
+
+:host {
+  font-family: 'Poppins';
+}
+
+.dashboard-container {
+  padding: 1.5rem;
+}
+
+/* Welcome section */
+.welcome-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.welcome-section h1 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+.text-muted {
+  color: var(--text-muted, #64748b);
+}
+.quick-actions {
+  display: flex;
+  gap: 1rem;
+}
+.btn-primary, .btn-outline {
+  padding: 0.5rem 1.2rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+.btn-primary {
+  background: var(--primary-color, #667eea);
+  color: white;
+}
+.btn-primary:hover {
+  background: var(--primary-dark, #5a67d8);
+  transform: translateY(-1px);
+}
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--primary-color, #667eea);
+  color: var(--primary-color, #667eea);
+}
+.btn-outline:hover {
+  background: rgba(102, 126, 234, 0.1);
+}
+.full-width {
+  width: 100%;
+}
+.small {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+}
+
+/* Stats grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.stat-card i {
+  font-size: 2.5rem;
+  color: var(--primary-color);
+}
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.stat-icon lucide-angular {
+  width: 28px;
+  height: 28px;
+}
+.stat-icon.blue {
+  background: #dbeafe;
+  color: #2563eb;
+}
+.stat-icon.emerald {
+  background: #d1fae5;
+  color: #059669;
+}
+.stat-icon.green {
+  background: #dcfce7;
+  color: #16a34a;
+}
+.stat-icon.red {
+  background: #fee2e2;
+  color: #dc2626;
+}
+.stat-info h3 {
+  margin: 0 0 0.25rem 0;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.stat-value {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0;
+}
+.text-warning { color: #e67e22; }
+.text-danger { color: #e74c3c; }
+
+/* Two column layout */
+.two-columns {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 1.5rem;
+}
+@media (max-width: 900px) {
+  .two-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Cards */
+.card {
+  background: white;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.card h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0;
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+}
+.lease-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.lease-info span {
+  color: var(--text-muted);
+  width: 120px;
+  display: inline-block;
+}
+.progress-section {
+  margin-top: 0.5rem;
+}
+.progress-bar {
+  background: #e2e8f0;
+  border-radius: 20px;
+  height: 8px;
+  overflow: hidden;
+  margin: 0.5rem 0;
+}
+.progress-fill {
+  background: var(--primary-color);
+  height: 100%;
+  border-radius: 20px;
+  width: 0%;
+}
+
+/* Payment table */
+.payment-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.payment-table th, .payment-table td {
+  padding: 0.5rem 0;
+  text-align: left;
+  border-bottom: 1px solid #edf2f7;
+}
+.badge.success {
+  background: #c6f6d5;
+  color: #22543d;
+  padding: 0.2rem 0.5rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+}
+.view-all {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: var(--primary-color);
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+/* Upcoming payment */
+.upcoming-amount {
+  text-align: center;
+  margin: 1rem 0;
+}
+.amount {
+  font-size: 1.8rem;
+  font-weight: 700;
+  display: block;
+}
+.due-date {
+  color: var(--text-muted);
+}
+/* Quick links */
+.links-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.links-grid a {
+  padding: 0.5rem;
+  background: #f8fafc;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  color: var(--text-dark);
+  text-align: center;
+  transition: background 0.2s;
+}
+.links-grid a:hover {
+  background: #e2e8f0;
+}

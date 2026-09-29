@@ -1,0 +1,195 @@
+<div class="app-container" [class.collapsed]="isSidebarCollapsed">
+  <!-- Mobile Menu Button -->
+  <button class="mobile-toggle" (click)="isMobileMenuOpen = !isMobileMenuOpen">
+    <lucide-angular [img]="icons.menu" class="mobile-menu-icon"> </lucide-angular>
+  </button>
+
+  <!-- Mobile Overlay -->
+  <div class="sidebar-overlay" *ngIf="isMobileMenuOpen" (click)="isMobileMenuOpen = false"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" [class.mobile-open]="isMobileMenuOpen">
+    <!-- Sidebar Header -->
+    <div class="sidebar-header">
+      <div class="logo" [class.collapsed]="isSidebarCollapsed">
+        <div class="logo-icon-wrapper">
+          <lucide-angular [img]="icons.building" class="logo-icon"> </lucide-angular>
+        </div>
+
+        <div class="logo-text" *ngIf="!isSidebarCollapsed">
+          <h2>Rent Record</h2>
+          <span>Property Manager</span>
+        </div>
+      </div>
+
+      <!-- Collapse Button -->
+      <button class="collapse-btn" (click)="toggleSidebar()">
+        <lucide-angular *ngIf="!isSidebarCollapsed" [img]="icons.chevronLeft"> </lucide-angular>
+
+        <lucide-angular *ngIf="isSidebarCollapsed" [img]="icons.chevronRight"> </lucide-angular>
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav-menu">
+      <a
+        *ngFor="let item of navItems"
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        (click)="closeMobileMenu()"
+        class="nav-item"
+      >
+        <lucide-angular [img]="item.icon" class="nav-icon"> </lucide-angular>
+
+        <span class="nav-label" *ngIf="!isSidebarCollapsed">
+          {{ item.label }}
+        </span>
+
+        <span class="nav-badge" *ngIf="item.badge && !isSidebarCollapsed">
+          {{ item.badge }}
+        </span>
+      </a>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <div class="user-info" *ngIf="!isSidebarCollapsed">
+        <div class="user-avatar">
+          {{ currentUser.name.charAt(0) }}
+        </div>
+
+        <div class="user-details">
+          <div class="user-name">
+            {{ currentUser.name }}
+          </div>
+
+          <div class="user-email">
+            {{ currentUser.email }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Wrapper -->
+  <div class="main-wrapper">
+    <!-- Header -->
+    <header class="main-header">
+      <!-- Left -->
+      <div class="header-left">
+        <div class="page-title">
+          <h1>{{ currentRoute }}</h1>
+        </div>
+      </div>
+
+      <!-- Right -->
+      <div class="header-right">
+        <!-- Search -->
+        <div class="search-bar">
+          <lucide-angular [img]="icons.search" class="search-icon"> </lucide-angular>
+
+          <input type="text" placeholder="Search..." />
+        </div>
+
+        <!-- Notifications -->
+        <div class="notification-dropdown">
+          <button class="icon-btn" (click)="toggleNotifications()">
+            <lucide-angular [img]="icons.bell"> </lucide-angular>
+
+            <span class="notification-badge" *ngIf="getUnreadCount() > 0">
+              {{ getUnreadCount() }}
+            </span>
+          </button>
+
+          <!-- Notification Menu -->
+          <div class="dropdown-menu" *ngIf="showNotifications">
+            <div class="dropdown-header">
+              <h4>Notifications</h4>
+
+              <button (click)="markAllAsRead()">Mark all as read</button>
+            </div>
+
+            <div class="notifications-list">
+              <div
+                *ngFor="let notif of notifications"
+                class="notification-item"
+                [class.unread]="!notif.read"
+              >
+                <div class="notif-content">
+                  <p>{{ notif.message }}</p>
+
+                  <span class="notif-time">
+                    {{ notif.time }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="dropdown-footer">
+              <a href="#"> View all notifications </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- User Dropdown -->
+        <div class="user-dropdown">
+          <button class="user-btn" (click)="toggleUserMenu()">
+            <div class="user-avatar-small">
+              {{ currentUser.name.charAt(0) }}
+            </div>
+
+            <span class="user-name-header" *ngIf="!isSidebarCollapsed">
+              {{ currentUser.name }}
+            </span>
+          </button>
+
+          <!-- User Menu -->
+          <div class="dropdown-menu user-menu" *ngIf="showUserMenu">
+            <div class="user-header">
+              <div class="user-avatar-large">
+                {{ currentUser.name.charAt(0) }}
+              </div>
+
+              <div class="user-info">
+                <div class="user-name">
+                  {{ currentUser.name }}
+                </div>
+
+                <div class="user-email">
+                  {{ currentUser.email }}
+                </div>
+              </div>
+            </div>
+
+            <div class="menu-items">
+              <a href="#" class="menu-item">
+                <lucide-angular [img]="icons.user"> </lucide-angular>
+
+                <span>Profile</span>
+              </a>
+
+              <a href="#" class="menu-item">
+                <lucide-angular [img]="icons.settings"> </lucide-angular>
+
+                <span>Settings</span>
+              </a>
+
+              <hr />
+
+              <button class="menu-item logout" (click)="logout()">
+                <lucide-angular [img]="icons.logout"> </lucide-angular>
+
+                <span>Logout</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" (click)="closeMobileMenu()">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

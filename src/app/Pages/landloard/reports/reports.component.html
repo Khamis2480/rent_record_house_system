@@ -1,0 +1,178 @@
+<div class="reports-container">
+  <!-- Header -->
+  <div class="page-header animate-fadeIn">
+    <div>
+      <h1>Reports & Analytics</h1>
+      <p>Insights into your property portfolio performance</p>
+    </div>
+    <div class="header-actions">
+      <select class="date-select" [(ngModel)]="dateRange">
+        <option value="last6months">Last 6 Months</option>
+        <option value="last12months">Last 12 Months</option>
+        <option value="ytd">Year to Date</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading reports...</p>
+  </div>
+
+  <div *ngIf="!isLoading && reportData">
+    <!-- KPI Cards -->
+    <div class="kpi-grid animate-slideUp">
+      <div class="kpi-card">
+        <lucide-angular [img]="Building" class="kpi-icon blue"></lucide-angular>
+        <div class="kpi-info">
+          <h3>Total Properties</h3>
+          <div class="kpi-value">{{ reportData.totalProperties }}</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <lucide-angular [img]="DoorClosed" class="kpi-icon emerald"></lucide-angular>
+        <div class="kpi-info">
+          <h3>Total Units</h3>
+          <div class="kpi-value">{{ reportData.totalUnits }}</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <lucide-angular [img]="Users" class="kpi-icon green"></lucide-angular>
+        <div class="kpi-info">
+          <h3>Occupied Units</h3>
+          <div class="kpi-value">{{ reportData.occupiedUnits }} / {{ reportData.totalUnits }}</div>
+          <div class="kpi-trend">{{ reportData.occupancyRate | number: '1.0-0' }}% occupied</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <lucide-angular [img]="DollarSign" class="kpi-icon red"></lucide-angular>
+        <div class="kpi-info">
+          <h3>Monthly Revenue</h3>
+          <div class="kpi-value">{{ formatCurrency(reportData.totalMonthlyRevenue) }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-row animate-slideUp">
+      <!-- Rent Collection Chart -->
+      <div class="chart-card">
+        <div class="card-header">
+          <h3>Rent Collection Trends</h3>
+          <button class="btn-icon" (click)="exportRentCollection()" title="Export">
+            <i class="bi bi-download"></i>
+          </button>
+        </div>
+        <div class="bar-chart-container">
+          <div class="bar-chart">
+            <div *ngFor="let item of reportData.rentCollectionData" class="bar-group">
+              <div class="bar-label">{{ item.month }}</div>
+              <div class="bars">
+                <div
+                  class="bar collected"
+                  [style.height.%]="(item.collected / reportData.totalMonthlyRevenue) * 100"
+                  title="Collected: {{ formatCurrency(item.collected) }}"
+                ></div>
+                <div
+                  class="bar expected"
+                  [style.height.%]="(item.expected / reportData.totalMonthlyRevenue) * 100"
+                  title="Expected: {{ formatCurrency(item.expected) }}"
+                ></div>
+              </div>
+              <div class="bar-legend">
+                <span class="collected-dot"></span> Collected
+                <span class="expected-dot"></span> Expected
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Occupancy Gauge (simple) -->
+      <div class="chart-card">
+        <div class="card-header"><h3>Occupancy Rate</h3></div>
+        <div class="gauge-container">
+          <div class="gauge">
+            <div class="gauge-fill" [style.width.%]="reportData.occupancyRate"></div>
+            <div class="gauge-value">{{ reportData.occupancyRate | number: '1.0-0' }}%</div>
+          </div>
+          <p class="gauge-sub">
+            {{ reportData.occupiedUnits }} of {{ reportData.totalUnits }} units occupied
+          </p>
+        </div>
+        <div class="stats-mini">
+          <div>
+            <span>Active Leases:</span> <strong>{{ reportData.activeLeasesCount }}</strong>
+          </div>
+          <div>
+            <span>Open Maintenance:</span> <strong>{{ reportData.openMaintenance }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Property Performance Table -->
+    <div class="table-card animate-slideUp">
+      <div class="card-header">
+        <h3>Property Performance</h3>
+        <button class="btn-icon" (click)="exportPropertyPerformance()" title="Export">
+          <i class="bi bi-download"></i>
+        </button>
+      </div>
+      <div class="table-container">
+        <table class="performance-table">
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Occupancy</th>
+              <th>Monthly Revenue</th>
+              <th>Maintenance Requests</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let prop of reportData.propertyPerformance">
+              <td>
+                <strong>{{ prop.propertyName }}</strong>
+              </td>
+              <td>
+                <div class="progress-bar-mini">
+                  <div class="progress-fill" [style.width]="prop.occupancyRate + '%'"></div>
+                  <span>{{ prop.occupancyRate | number: '1.0-0' }}%</span>
+                </div>
+              </td>
+              <td>{{ formatCurrency(prop.monthlyRevenue) }}</td>
+              <td>{{ prop.maintenanceRequests }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Upcoming Renewals -->
+    <div class="renewals-card animate-slideUp">
+      <div class="card-header"><h3>Upcoming Lease Renewals (Next 30 Days)</h3></div>
+      <div *ngIf="reportData.upcomingRenewals.length === 0" class="no-data">
+        No upcoming renewals.
+      </div>
+      <div class="renewals-list" *ngIf="reportData.upcomingRenewals.length > 0">
+        <div *ngFor="let renewal of reportData.upcomingRenewals" class="renewal-item">
+          <div><i class="bi bi-person"></i> {{ renewal.tenantName }}</div>
+          <div>
+            <i class="bi bi-house-door"></i> {{ renewal.propertyName }} - Unit
+            {{ renewal.unitNumber }}
+          </div>
+          <div><i class="bi bi-calendar"></i> Ends: {{ renewal.endDate | date }}</div>
+          <div><i class="bi bi-cash"></i> {{ formatCurrency(renewal.monthlyRent) }}/mo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export All Button -->
+    <div class="export-actions">
+      <button class="btn-primary" (click)="exportFinancialSummary()">
+        <i class="bi bi-file-earmark-spreadsheet"></i> Export Financial Summary
+      </button>
+    </div>
+  </div>
+</div>

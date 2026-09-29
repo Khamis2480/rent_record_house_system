@@ -1,0 +1,134 @@
+<div class="register-wrapper">
+  <div class="hero-section"></div>
+
+  <div class="register-card animate-card">
+    <!-- LEFT COLUMN – Info -->
+    <div class="info-section">
+      <div class="logo-area">
+        <i class="bi bi-house-heart-fill"></i>
+        <span>RentRecord</span>
+      </div>
+      <h1>Join the<br />RentRecord Community</h1>
+      <p class="tagline">Start managing properties or rent your dream home</p>
+      <div class="feature-list">
+        <div class="feature">
+          <i class="bi bi-person-badge"></i>
+          <div>
+            <strong>Landlords</strong><span>List properties, collect rent, manage leases</span>
+          </div>
+        </div>
+        <div class="feature">
+          <i class="bi bi-house-door"></i>
+          <div>
+            <strong>Tenants</strong><span>Pay rent online, submit maintenance requests</span>
+          </div>
+        </div>
+        <div class="feature">
+          <i class="bi bi-shield-check"></i>
+          <div><strong>Secure & Reliable</strong><span>Your data is always protected</span></div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <i class="bi bi-quote"></i>
+        <p>“Registering took 2 minutes – the platform is incredibly intuitive.”</p>
+        <span>— Alex T., Landlord</span>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN – Registration form -->
+    <div class="form-section">
+      <div class="card-header">
+        <h2>Create account</h2>
+        <p>Fill in your details to get started</p>
+      </div>
+
+      <form (ngSubmit)="onSubmit()" class="register-form">
+        <div class="input-group">
+          <i class="bi bi-person-fill input-icon"></i>
+          <input
+            type="text"
+            [(ngModel)]="registerData.name"
+            name="name"
+            placeholder="Full name"
+            required
+          />
+        </div>
+
+        <div class="input-group">
+          <i class="bi bi-envelope-fill input-icon"></i>
+          <input
+            type="email"
+            [(ngModel)]="registerData.email"
+            name="email"
+            placeholder="Email address"
+            required
+          />
+        </div>
+
+        <div class="input-group">
+          <i class="bi bi-lock-fill input-icon"></i>
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            [(ngModel)]="registerData.password"
+            name="password"
+            placeholder="Password (min. 6 characters)"
+            required
+          />
+          <i
+            class="bi"
+            [class.bi-eye-slash-fill]="!showPassword"
+            [class.bi-eye-fill]="showPassword"
+            (click)="togglePasswordVisibility()"
+          ></i>
+        </div>
+
+        <div class="input-group">
+          <i class="bi bi-shield-lock-fill input-icon"></i>
+          <input
+            [type]="showConfirmPassword ? 'text' : 'password'"
+            [(ngModel)]="registerData.confirmPassword"
+            name="confirmPassword"
+            placeholder="Confirm password"
+            required
+          />
+          <i
+            class="bi"
+            [class.bi-eye-slash-fill]="!showConfirmPassword"
+            [class.bi-eye-fill]="showConfirmPassword"
+            (click)="toggleConfirmPasswordVisibility()"
+          ></i>
+        </div>
+
+        <div class="role-selector">
+          <label class="role-option">
+            <input type="radio" [(ngModel)]="registerData.role" value="landlord" name="role" />
+            <i class="bi bi-building"></i> I'm a Landlord
+          </label>
+          <label class="role-option">
+            <input type="radio" [(ngModel)]="registerData.role" value="tenant" name="role" />
+            <i class="bi bi-person"></i> I'm a Tenant
+          </label>
+        </div>
+
+        <div class="form-options">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="registerData.rememberMe" name="rememberMe" />
+            <span>Remember me</span>
+          </label>
+          <a href="#" class="forgot-link" (click)="$event.preventDefault()">Terms & conditions</a>
+        </div>
+
+        <button type="submit" class="register-btn" [disabled]="isLoading">
+          <span *ngIf="!isLoading">Create account</span>
+          <span *ngIf="isLoading" class="spinner-border spinner-border-sm" role="status"></span>
+        </button>
+
+        <div *ngIf="errorMessage" class="error-alert">
+          <i class="bi bi-exclamation-triangle-fill"></i> {{ errorMessage }}
+        </div>
+      </form>
+
+      <div class="login-prompt">Already have an account? <a routerLink="/login">Sign in</a></div>
+    </div>
+  </div>
+</div>

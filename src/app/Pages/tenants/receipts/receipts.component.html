@@ -1,0 +1,104 @@
+<div class="receipt-container">
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading receipt...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="errorMessage" class="error-message">
+    <i class="bi bi-exclamation-triangle"></i> {{ errorMessage }}
+  </div>
+
+  <!-- Receipt Content -->
+  <div *ngIf="!isLoading && !errorMessage && receipt" class="receipt-wrapper">
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button class="btn-outline" (click)="goBack()"><i class="bi bi-arrow-left"></i> Back</button>
+      <button class="btn-outline" (click)="printReceipt()">
+        <i class="bi bi-printer"></i> Print
+      </button>
+      <button class="btn-primary" (click)="downloadPDF()">
+        <i class="bi bi-file-pdf"></i> Download PDF
+      </button>
+    </div>
+
+    <!-- Receipt Card -->
+    <div id="receipt-content" class="receipt-card">
+      <div class="receipt-header">
+        <div class="logo-section">
+          <i class="bi bi-receipt"></i>
+          <h2>RENT RECEIPT</h2>
+        </div>
+        <div class="receipt-number"><strong>Receipt No:</strong> {{ receipt.receiptNumber }}</div>
+      </div>
+
+      <div class="company-info">
+        <h3>RentRecord Management</h3>
+        <p>Zanzibar, Tanzania</p>
+        <p>Email: support@rentrecord.com | Phone: +255 123 456 789</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="bill-to">
+        <h4>Bill To:</h4>
+        <p>
+          <strong>{{ receipt.tenantName }}</strong>
+        </p>
+        <p>{{ receipt.tenantEmail }}</p>
+        <p>Unit: {{ receipt.unitNumber }}, {{ receipt.propertyName }}</p>
+      </div>
+
+      <div class="payment-details">
+        <table class="details-table">
+          <tr>
+            <th>Payment Date</th>
+            <td>{{ receipt.paidOn | date: 'MMMM d, yyyy, h:mm a' }}</td>
+          </tr>
+          <tr>
+            <th>Period / Description</th>
+            <td>{{ receipt.description }}</td>
+          </tr>
+          <tr>
+            <th>Due Date</th>
+            <td>{{ receipt.dueDate | date: 'MMMM d, yyyy' }}</td>
+          </tr>
+          <tr>
+            <th>Payment Method</th>
+            <td>{{ receipt.paymentMethod | titlecase }}</td>
+          </tr>
+          <tr>
+            <th>Transaction ID</th>
+            <td>{{ receipt.transactionId }}</td>
+          </tr>
+          <tr>
+            <th>Status</th>
+            <td><span class="status-badge paid">Paid</span></td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="amount-section">
+        <div class="amount-row">
+          <span>Rent Amount:</span>
+          <span>{{ receipt.amount | currency: 'TZS' : 'symbol-narrow' }}</span>
+        </div>
+        <div class="amount-row total">
+          <span>Total Paid:</span>
+          <span>{{ receipt.amount | currency: 'TZS' : 'symbol-narrow' }}</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="footer-note">
+        <p>
+          Thank you for your payment. This is an electronically generated receipt – no signature
+          required.
+        </p>
+        <p>For any inquiries, please contact your landlord or property manager.</p>
+      </div>
+    </div>
+  </div>
+</div>

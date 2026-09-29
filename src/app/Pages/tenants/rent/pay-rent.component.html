@@ -1,0 +1,268 @@
+<div class="pay-rent-container">
+  <div class="pay-rent-header">
+    <h1>Pay Rent</h1>
+    <p class="subtitle">Make your monthly rent payment securely</p>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading rent details...</p>
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="paymentSuccess" class="success-card">
+    <i class="bi bi-check-circle-fill"></i>
+    <h2>Payment Successful!</h2>
+    <p>Your rent payment has been processed successfully.</p>
+    <p><strong>Receipt ID:</strong> {{ receiptId }}</p>
+    <div class="success-actions">
+      <button class="btn-primary" (click)="downloadReceipt()">Download Receipt</button>
+      <button class="btn-outline" (click)="closeSuccess()">Back to Dashboard</button>
+    </div>
+  </div>
+
+  <!-- Payment Form -->
+  <div *ngIf="!isLoading && !paymentSuccess" class="two-columns">
+    <!-- Left Column: Rent Summary -->
+    <div class="left-column">
+      <div class="card rent-summary">
+        <h3><i class="bi bi-receipt"></i> Rent Summary</h3>
+        <div class="rent-amount">
+          <span class="label">Monthly Rent</span>
+          <span class="amount">{{ currentRent.amount | currency: 'TZS' : 'symbol-narrow' }}</span>
+        </div>
+        <div class="rent-due">
+          <span class="label">Due Date</span>
+          <span class="due-date" [class.overdue]="getDaysUntilDue() < 0">
+            {{ currentRent.dueDate | date: 'MMMM d, yyyy' }}
+            <small>({{ getStatusText() }})</small>
+          </span>
+        </div>
+        <div *ngIf="currentRent.lateFee > 0" class="late-fee">
+          <span class="label">Late Fee</span>
+          <span class="amount fee">{{
+            currentRent.lateFee | currency: 'TZS' : 'symbol-narrow'
+          }}</span>
+        </div>
+        <div class="total-amount">
+          <span class="label">Total to Pay</span>
+          <span class="total">{{ calculateTotal() | currency: 'TZS' : 'symbol-narrow' }}</span>
+        </div>
+
+        <div class="status-badge" [class]="getStatusClass()">
+          <i
+            [class.bi-check-circle]="getStatusClass() === 'paid'"
+            [class.bi-exclamation-triangle]="getStatusClass() === 'overdue'"
+            [class.bi-clock]="getStatusClass() === 'pending'"
+          ></i>
+          {{ getStatusText() }}
+        </div>
+      </div>
+
+      <div class="card payment-info">
+        <h3><i class="bi bi-info-circle"></i> Payment Information</h3>
+        <ul>
+          <li>Payments are processed securely via our payment gateway.</li>
+          <li>Late fees apply if payment is not received by the due date.</li>
+          <li>You will receive a receipt via email after successful payment.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Right Column: Payment Form -->
+    <div class="right-column">
+      <div class="card payment-form">
+        <h3><i class="bi bi-credit-card"></i> Payment Method</h3>
+
+        <!-- Payment Method Tabs -->
+        <div class="method-tabs">
+          <button
+            class="tab-btn"
+            [class.active]="paymentMethod === 'card'"
+            (click)="paymentMethod = 'card'"
+          >
+            <i class="bi bi-credit-card"></i> Card
+          </button>
+          <button
+            class="tab-btn"
+            [class.active]="paymentMethod === 'mobile'"
+            (click)="paymentMethod = 'mobile'"
+          >
+            <i class="bi bi-phone"></i> Mobile Money
+          </button>
+          <button
+            class="tab-btn"
+            [class.active]="paymentMethod === 'bank'"
+            (click)="paymentMethod = 'bank'"
+          >
+            <i class="bi bi-bank"></i> Bank Transfer
+          </button>
+        </div>
+
+        <!-- Card Payment Form -->
+        <div *ngIf="paymentMethod === 'card'" class="payment-section">
+          <div class="form-group">
+            <label>Card Number</label>
+            <input
+              type="text"
+              [(ngModel)]="cardNumber"
+              (input)="formatCardNumber($event)"
+              placeholder="1234 5678 9012 3456"
+              class="form-control"
+            />
+          </div>
+          <div class="form-group">
+            <label>Card Holder Name</label>
+            <input
+              type="text"
+              [(ngModel)]="cardHolder"
+              placeholder="John Doe"
+              class="form-control"
+            />
+          </div>
+          <div class="row">
+            <div class="form-group half">
+              <label>Expiry Month</label>
+              <select [(ngModel)]="expiryMonth" class="form-control">
+                <option value="">Month</option>
+                <option
+                  *ngFor="
+                    let m of [
+                      '01',
+                      '02',
+                      '03',
+                      '04',
+                      '05',
+                      '06',
+                      '07',
+                      '08',
+                      '09',
+                      '10',
+                      '11',
+                      '12',
+                    ]
+                  "
+                  [value]="m"
+                >
+                  {{ m }}
+                </option>
+              </select>
+            </div>
+            <div class="form-group half">
+              <label>Expiry Year</label>
+              <select [(ngModel)]="expiryYear" class="form-control">
+                <option value="">Year</option>
+                <option
+                  *ngFor="let y of ['2025', '2026', '2027', '2028', '2029', '2030']"
+                  [value]="y"
+                >
+                  {{ y }}
+                </option>
+              </select>
+            </div>
+            <div class="form-group half">
+              <label>CVV</label>
+              <input
+                type="text"
+                [(ngModel)]="cvv"
+                maxlength="3"
+                placeholder="123"
+                class="form-control"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Money Form -->
+        <div *ngIf="paymentMethod === 'mobile'" class="payment-section">
+          <div class="form-group">
+            <label>Select Provider</label>
+            <div class="provider-buttons">
+              <button
+                class="provider-btn"
+                [class.active]="mobileProvider === 'vodacom'"
+                (click)="mobileProvider = 'vodacom'"
+              >
+                <i class="bi bi-check-circle"></i> Vodacom
+              </button>
+              <button
+                class="provider-btn"
+                [class.active]="mobileProvider === 'tigo'"
+                (click)="mobileProvider = 'tigo'"
+              >
+                <i class="bi bi-check-circle"></i> Tigo
+              </button>
+              <button
+                class="provider-btn"
+                [class.active]="mobileProvider === 'airtel'"
+                (click)="mobileProvider = 'airtel'"
+              >
+                <i class="bi bi-check-circle"></i> Airtel
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Mobile Number</label>
+            <input
+              type="tel"
+              [(ngModel)]="mobileNumber"
+              placeholder="0712345678"
+              class="form-control"
+            />
+          </div>
+          <div class="info-note">
+            <i class="bi bi-info-circle"></i> You will receive a prompt on your phone to confirm
+            payment.
+          </div>
+        </div>
+
+        <!-- Bank Transfer Form -->
+        <div *ngIf="paymentMethod === 'bank'" class="payment-section">
+          <div class="form-group">
+            <label>Bank Name</label>
+            <select [(ngModel)]="bankCode" class="form-control">
+              <option value="">Select Bank</option>
+              <option value="CRDB">CRDB Bank</option>
+              <option value="NMB">NMB Bank</option>
+              <option value="ABS">ABS Bank</option>
+              <option value="EXIM">Exim Bank</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Account Number</label>
+            <input
+              type="text"
+              [(ngModel)]="bankAccount"
+              placeholder="Enter account number"
+              class="form-control"
+            />
+          </div>
+          <div class="info-note">
+            <i class="bi bi-info-circle"></i> You will be redirected to your bank's portal for
+            authentication.
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="errorMessage" class="error-message">
+          <i class="bi bi-exclamation-triangle"></i> {{ errorMessage }}
+        </div>
+
+        <!-- Pay Button -->
+        <button class="btn-pay" (click)="submitPayment()" [disabled]="isProcessing">
+          <i
+            [class.bi-arrow-repeat]="isProcessing"
+            [class.spin]="isProcessing"
+            [class.bi-lock]="!isProcessing"
+          ></i>
+          {{
+            isProcessing
+              ? 'Processing...'
+              : 'Pay ' + (calculateTotal() | currency: 'TZS' : 'symbol-narrow')
+          }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

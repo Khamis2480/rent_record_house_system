@@ -1,0 +1,309 @@
+<div class="payments-container">
+  <!-- Header -->
+  <div class="page-header animate-fadeIn">
+    <div>
+      <h1>Payments</h1>
+      <p>Track rent collections, late fees, and payment history</p>
+    </div>
+    <button class="btn-primary" (click)="openModal()">
+      <i class="bi bi-plus-lg"></i> Record Payment
+    </button>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid animate-slideUp">
+    <div class="stat-card">
+      <lucide-angular [img]="DollarSign" class="stat-icon blue"></lucide-angular>
+      <div class="stat-details">
+        <h3>Total Collected</h3>
+        <div class="stat-value">{{ formatCurrency(stats.totalCollected || 0) }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <lucide-angular [img]="Clock" class="stat-icon emerald"></lucide-angular>
+      <div class="stat-details">
+        <h3>Pending</h3>
+        <div class="stat-value">{{ formatCurrency(stats.pendingAmount || 0) }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <lucide-angular [img]="TriangleAlert" class="stat-icon red"></lucide-angular>
+      <div class="stat-details">
+        <h3>Overdue</h3>
+        <div class="stat-value">{{ formatCurrency(stats.overdueAmount || 0) }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <lucide-angular [img]="TrendingUp" class="stat-icon green"></lucide-angular>
+      <div class="stat-details">
+        <h3>On-Time Rate</h3>
+        <div class="stat-value">{{ stats.onTimeRate | number: '1.0-0' }}%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-bar animate-slideUp">
+    <div class="search-input">
+      <i class="bi bi-search search-icon"></i
+      ><input
+        type="text"
+        placeholder="Search by tenant or unit..."
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="onSearchChange()"
+      />
+    </div>
+    <div class="filter-group">
+      <select [(ngModel)]="selectedStatus" (ngModelChange)="onStatusFilterChange()">
+        <option value="all">All Status</option>
+        <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+      </select>
+      <button class="view-toggle" (click)="toggleViewMode()">
+        <i [class]="viewMode === 'grid' ? 'bi bi-list-ul' : 'bi bi-grid-3x3-gap-fill'"></i>
+        {{ viewMode === 'grid' ? ' List View' : ' Grid View' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading payments...</p>
+  </div>
+
+  <!-- Grid View -->
+  <div *ngIf="!isLoading && viewMode === 'grid'" class="payments-grid">
+    <div *ngFor="let payment of paginatedPayments" class="payment-card animate-card">
+      <div class="card-header">
+        <h3>{{ payment.tenantName }}</h3>
+        <span class="unit-badge">Unit {{ payment.unitNumber }}</span>
+      </div>
+      <div class="card-body">
+        <div class="amount"><i class="bi bi-cash"></i> {{ formatCurrency(payment.amount) }}</div>
+        <div class="due-date"><i class="bi bi-calendar"></i> Due: {{ payment.dueDate | date }}</div>
+        <div class="paid-date" *ngIf="payment.paidDate">
+          <i class="bi bi-check-circle"></i> Paid: {{ payment.paidDate | date }}
+        </div>
+        <div class="late-fee" *ngIf="payment.lateFee">
+          <i class="bi bi-exclamation-circle"></i> Late fee: {{ formatCurrency(payment.lateFee) }}
+        </div>
+        <div class="method" *ngIf="payment.paymentMethod">
+          <i class="bi bi-credit-card"></i> {{ payment.paymentMethod | titlecase }}
+        </div>
+        <div class="status-badge" [class]="getStatusClass(payment.status)">
+          <i [class]="getStatusIcon(payment.status)"></i> {{ payment.status | titlecase }}
+        </div>
+      </div>
+      <div class="card-actions">
+        <button class="btn-icon" (click)="editPayment(payment)" title="Edit">
+          <i class="bi bi-pencil-square"></i>
+        </button>
+        <button class="btn-icon" (click)="deletePayment(payment.id)" title="Delete">
+          <i class="bi bi-trash3"></i>
+        </button>
+      </div>
+    </div>
+    <div *ngIf="paginatedPayments.length === 0" class="no-data">No payments found.</div>
+  </div>
+
+  <!-- List View -->
+  <div *ngIf="!isLoading && viewMode === 'list'" class="table-container">
+    <table class="payments-table">
+      <thead>
+        <tr>
+          <th>Tenant</th>
+          <th>Unit</th>
+          <th>Amount</th>
+          <th>Due Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let payment of paginatedPayments">
+          <td>
+            <strong>{{ payment.tenantName }}</strong>
+          </td>
+          <td>{{ payment.unitNumber }}</td>
+          <td>
+            {{ formatCurrency(payment.amount) }}
+            <span *ngIf="payment.lateFee">+{{ formatCurrency(payment.lateFee) }}</span>
+          </td>
+          <td>{{ payment.dueDate | date }}</td>
+          <td>
+            <span class="status-badge" [class]="getStatusClass(payment.status)"
+              ><i [class]="getStatusIcon(payment.status)"></i>
+              {{ payment.status | titlecase }}</span
+            >
+          </td>
+          <td class="actions">
+            <button class="btn-icon" (click)="editPayment(payment)">
+              <i class="bi bi-pencil-square"></i>
+            </button>
+            <button class="btn-icon" (click)="deletePayment(payment.id)">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="paginatedPayments.length === 0">
+          <td colspan="6" class="no-data">No payments found. Use filter or add new.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div *ngIf="!isLoading && filteredPayments.length > 0" class="pagination-container">
+    <div class="pagination-info">
+      <span
+        >Showing {{ (currentPage - 1) * itemsPerPage + 1 }} to
+        {{
+          currentPage * itemsPerPage > filteredPayments.length
+            ? filteredPayments.length
+            : currentPage * itemsPerPage
+        }}
+        of {{ filteredPayments.length }}</span
+      >
+      <div class="items-per-page">
+        <label>Show:</label
+        ><select [(ngModel)]="itemsPerPage" (ngModelChange)="onItemsPerPageChange()">
+          <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="pagination-controls">
+      <button class="pagination-btn" (click)="firstPage()" [disabled]="currentPage === 1">
+        <i class="bi bi-chevron-double-left"></i>
+      </button>
+      <button class="pagination-btn" (click)="previousPage()" [disabled]="currentPage === 1">
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      <div class="page-numbers">
+        <button
+          *ngFor="let page of getPageNumbers()"
+          class="page-number"
+          [class.active]="page === currentPage"
+          (click)="goToPage(page)"
+        >
+          {{ page }}
+        </button>
+      </div>
+      <button class="pagination-btn" (click)="nextPage()" [disabled]="currentPage === totalPages">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+      <button class="pagination-btn" (click)="lastPage()" [disabled]="currentPage === totalPages">
+        <i class="bi bi-chevron-double-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Add/Edit -->
+  <div class="modal" *ngIf="showAddModal" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ selectedPayment ? 'Edit Payment' : 'Record Payment' }}</h2>
+        <button class="close-btn" (click)="closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <ng-container *ngIf="selectedPayment; else addMode">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tenant Name *</label
+              ><input type="text" [(ngModel)]="selectedPayment.tenantName" />
+            </div>
+            <div class="form-group">
+              <label>Unit Number</label
+              ><input type="text" [(ngModel)]="selectedPayment.unitNumber" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Amount ($) *</label
+              ><input type="number" step="0.01" [(ngModel)]="selectedPayment.amount" />
+            </div>
+            <div class="form-group">
+              <label>Due Date</label><input type="date" [(ngModel)]="selectedPayment.dueDate" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Paid Date</label><input type="date" [(ngModel)]="selectedPayment.paidDate" />
+            </div>
+            <div class="form-group">
+              <label>Late Fee ($)</label
+              ><input type="number" step="0.01" [(ngModel)]="selectedPayment.lateFee" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Status</label
+              ><select [(ngModel)]="selectedPayment.status">
+                <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Payment Method</label
+              ><select [(ngModel)]="selectedPayment.paymentMethod">
+                <option *ngFor="let m of paymentMethods" [value]="m">{{ m | titlecase }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes</label><textarea rows="2" [(ngModel)]="selectedPayment.notes"></textarea>
+          </div>
+        </ng-container>
+        <ng-template #addMode>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tenant Name *</label><input type="text" [(ngModel)]="newPayment.tenantName" />
+            </div>
+            <div class="form-group">
+              <label>Unit Number</label><input type="text" [(ngModel)]="newPayment.unitNumber" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Amount ($) *</label
+              ><input type="number" step="0.01" [(ngModel)]="newPayment.amount" />
+            </div>
+            <div class="form-group">
+              <label>Due Date</label><input type="date" [(ngModel)]="newPayment.dueDate" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Paid Date</label><input type="date" [(ngModel)]="newPayment.paidDate" />
+            </div>
+            <div class="form-group">
+              <label>Late Fee ($)</label
+              ><input type="number" step="0.01" [(ngModel)]="newPayment.lateFee" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Status</label
+              ><select [(ngModel)]="newPayment.status">
+                <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Payment Method</label
+              ><select [(ngModel)]="newPayment.paymentMethod">
+                <option *ngFor="let m of paymentMethods" [value]="m">{{ m | titlecase }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes</label><textarea rows="2" [(ngModel)]="newPayment.notes"></textarea>
+          </div>
+        </ng-template>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeModal()">Cancel</button
+        ><button class="btn-primary" (click)="selectedPayment ? updatePayment() : addPayment()">
+          {{ selectedPayment ? 'Update' : 'Record' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
